@@ -1,14 +1,14 @@
 (function (Drupal, once) {
   'use strict';
 
-  const DOM_ELEMENTS = {};
-
-  // Header field selectors that should be hidden when accordion layout is selected
-  const HEADER_FIELD_SELECTORS = [
-    '[name*="[header][heading][subtitle]"]',
-    '[name*="[header][heading][heading_tag]"]',
-    '[name*="[header][header_options][show_in_jump_menu]"]',
-    '[class="advanced-header-field__options-group"]',
+  // Header fields hidden when an accordion layout is selected. `container`
+  // is the element that gets hidden (the field's wrapper, or the element
+  // itself when no wrapper is wanted).
+  const HEADER_FIELDS = [
+    { selector: '[name*="[header][heading][subtitle]"]', useParent: true },
+    { selector: '[name*="[header][heading][heading_tag]"]', useParent: true },
+    { selector: '[name*="[header][header_options][show_in_jump_menu]"]', useParent: true },
+    { selector: '.advanced-header-field__options-group', useParent: false },
   ];
 
   const LAYOUT_SELECTOR = '[name="layout_paragraphs[layout]"]:checked';
@@ -16,74 +16,48 @@
 
   Drupal.behaviors.conditionalHeaderFields = {
     attach(context) {
-      // Only process form contexts
-      if (context.tagName !== 'FORM') {
-        return;
-      }
-
-      // Find layout radio buttons and initialize behavior
-      const layoutRadioButtons = once('conditional-header-fields', LAYOUT_SELECTOR, context);
+      const layoutRadioButtons = once('conditional-header-fields', '[name="layout_paragraphs[layout]"]', context);
       if (!layoutRadioButtons.length) {
         return;
       }
 
-      // Cache DOM elements for performance
-      this.cacheHeaderFieldElements(context);
+      const form = layoutRadioButtons[0].closest('form') || context;
+      const containers = this.getHeaderFieldContainers(form);
+      const checked = form.querySelector(LAYOUT_SELECTOR);
 
-      // Set initial state based on current selection
-      this.updateHeaderFieldVisibility(layoutRadioButtons[0].value);
+      if (checked) {
+        this.updateHeaderFieldVisibility(containers, checked.value);
+      }
 
-      // Listen for layout changes
-      this.attachLayoutChangeListener(context);
-    },
-
-    /**
-     * Cache header field elements to avoid repeated DOM queries
-     */
-    cacheHeaderFieldElements(context) {
-      HEADER_FIELD_SELECTORS.forEach(selector => {
-        const element = context.querySelector(selector);
-
-        if (element) {
-          const container = selector.includes('[name') ? element.parentElement : element;
-          DOM_ELEMENTS[selector] = { container };
-        }
-      });
-    },
-
-    /**
-     * Attach event listener for layout changes
-     */
-    attachLayoutChangeListener(context) {
-      const layoutRadios = context.querySelectorAll('[name="layout_paragraphs[layout]"]');
-
-      layoutRadios.forEach(radio => {
+      layoutRadioButtons.forEach(radio => {
         radio.addEventListener('change', (event) => {
-          this.updateHeaderFieldVisibility(event.target.value);
+          this.updateHeaderFieldVisibility(containers, event.target.value);
         });
       });
     },
 
     /**
+     * Find the elements to toggle for this form.
+     */
+    getHeaderFieldContainers(form) {
+      return HEADER_FIELDS
+        .map(({ selector, useParent }) => {
+          const element = form.querySelector(selector);
+          return element && useParent ? element.parentElement : element;
+        })
+        .filter(Boolean);
+    },
+
+    /**
      * Update visibility of header fields based on selected layout
+     * @param {Element[]} containers - The elements to show or hide
      * @param {string} selectedLayout - The selected layout value
      */
-    updateHeaderFieldVisibility(selectedLayout) {
+    updateHeaderFieldVisibility(containers, selectedLayout) {
       const isAccordionLayout = selectedLayout.includes(ACCORDION_LAYOUT_PATTERN);
 
-      HEADER_FIELD_SELECTORS.forEach(selector => {
-        const domElement = DOM_ELEMENTS[selector];
-
-        if (!domElement?.container) {
-          return;
-        }
-
-        if (isAccordionLayout) {
-          domElement.container.setAttribute('hidden', 'hidden');
-        }
-        else {
-          domElement.container.removeAttribute('hidden');
-        }
+      containers.forEach(container => {
+        container.toggleAttribute('hidden', isAccordionLayout);
       });
     }
   };
