@@ -2,23 +2,24 @@
 
 .lp-builder {
   .js-lpb-component {
-    --lpb-component-primary-color: #{ colors.$color-component };
+    --_lpb-component-primary-color: #{colors.$component};
 
     border-width: 1px;
     border-style: solid;
     outline: none;
-    border-color: var(--lpb-component-primary-color);
+    border-color: var(--_lpb-component-primary-color);
     padding-left: 20px;
     padding-right: 20px;
     padding-top: 2em;
+    transition: none;
 
     &::after {
       content: attr(data-type);
       position: absolute;
       top: 0;
       right: 0;
-      background-color: var(--lpb-component-primary-color);
-      color: colors.$color-white;
+      background-color: var(--_lpb-component-primary-color);
+      color: colors.$white;
       border: none;
       padding: 0.1em 1em;
       font-style: normal;
@@ -26,42 +27,60 @@
     }
 
     &.lpb-layout {
-      --lpb-component-primary-color: #{ colors.$color-layout };
+      --_lpb-component-primary-color: #{colors.$layout};
+    }
+
+    &:hover {
+      --lpb-region-border-style: solid;
+      --lpb-region-border-color: #{colors.$border-hover};
+
+      .js-lpb-region {
+        outline: none;
+      }
     }
   }
 
   .js-lpb-region {
     border-width: 1px;
     border-style: var(--lpb-region-border-style, dashed);
-    border-color: var(--lpb-region-border-color, #{ colors.$color-border });
+    border-color: var(--lpb-region-border-color, #{colors.$border});
     min-height: 50px;
     padding: 10px;
-    transition: all 150ms linear;
-    outline: none !important;
+    transition: none;
+    outline: none;
 
     > * + * {
       margin-top: 20px;
     }
 
-    &.drag-target,
-    &:hover {
-      --lpb-region-border-style: solid;
-      --lpb-region-border-color: #{ colors.$color-border-hover };
+    .field + .field {
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px dashed var(--gin-border-color, #{colors.$border});
+    }
+
+    p:last-child {
+      margin-bottom: 0;
     }
   }
 
   &:not(.is-navigating) {
-    .js-lpb-component {
-      &:hover,
-      &:focus-within {
-        outline: none;
+    //
+    .js-lpb-component-list {
+      .js-lpb-component {
+        &.lpb-layout {
+          &:hover {
+            outline: 1px solid #{colors.$layout};
+          }
+        }
 
-        .js-lpb-region {
-          outline: none;
+        &:hover {
+          outline: 1px solid #{colors.$component};
 
-          &:hover,
-          &:focus-within {
-            outline: none;
+          .js-lpb-region {
+            &:hover {
+              outline: none;
+            }
           }
         }
       }

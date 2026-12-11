@@ -1,7 +1,8 @@
+@use "../core/colors";
+
 .layout-paragraphs-component-form {
   .layout-select {
     gap: 20px;
-    margin-top: 10px;
   }
 
   .layout-select__item {
@@ -9,6 +10,12 @@
     margin: 0;
     line-height: 1;
     flex: initial;
+
+    input {
+      .form-boolean:checked + label.option {
+        outline: 2px solid colors.$layout;
+      }
+    }
 
     .option {
       outline: none;
@@ -25,6 +32,7 @@
   }
 
   #layout-paragraphs-layout-options {
+    [data-drupal-selector^="edit-layout-paragraphs-config-regions"],
     [data-drupal-selector="edit-layout-paragraphs-config-layout"] {
       display: flex;
       flex-wrap: wrap;
@@ -32,6 +40,13 @@
 
       .form-item {
         margin: 0;
+
+        &.form-type--checkbox,
+        &.form-type--boolean {
+          display: flex;
+          flex-direction: column-reverse;
+          justify-content: start;
+        }
       }
     }
   }

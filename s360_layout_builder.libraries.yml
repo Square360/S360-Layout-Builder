@@ -2,7 +2,7 @@ admin:
   version: VERSION
   css:
     theme:
-      assets/dist/css/s360-layout-builder.admin.min.css: {}
+      assets/dist/css/s360-layout-builder.admin.min.css: { weight: 1000 }
 
 conditional-header-fields:
   js:
