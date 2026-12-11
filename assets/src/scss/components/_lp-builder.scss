@@ -8,9 +8,8 @@
     border-style: solid;
     outline: none;
     border-color: var(--_lpb-component-primary-color);
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-top: 2em;
+    padding-inline: 20px;
+    padding-block: 2em 20px;
     transition: none;
 
     &::after {
@@ -31,19 +30,17 @@
     }
 
     &:hover {
-      --lpb-region-border-style: solid;
-      --lpb-region-border-color: #{colors.$border-hover};
-
       .js-lpb-region {
         outline: none;
       }
     }
   }
 
+  // Container that holds ".js-lpb-component" components.
   .js-lpb-region {
     border-width: 1px;
-    border-style: var(--lpb-region-border-style, dashed);
-    border-color: var(--lpb-region-border-color, #{colors.$border});
+    border-style: var(--_lpb-region-border-style, dashed);
+    border-color: var(--_lpb-region-border-color, #{colors.$border});
     min-height: 50px;
     padding: 10px;
     transition: none;
@@ -62,10 +59,13 @@
     p:last-child {
       margin-bottom: 0;
     }
+
+    &:hover {
+      --_lpb-region-border-style: solid;
+    }
   }
 
   &:not(.is-navigating) {
-    //
     .js-lpb-component-list {
       .js-lpb-component {
         &.lpb-layout {

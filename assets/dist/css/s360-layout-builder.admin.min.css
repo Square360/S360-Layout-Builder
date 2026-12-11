@@ -62,9 +62,8 @@
   border-style: solid;
   outline: none;
   border-color: var(--_lpb-component-primary-color);
-  padding-left: 20px;
-  padding-right: 20px;
-  padding-top: 2em;
+  padding-inline: 20px;
+  padding-block: 2em 20px;
   transition: none;
 }
 .lp-builder .js-lpb-component::after {
@@ -82,17 +81,13 @@
 .lp-builder .js-lpb-component.lpb-layout {
   --_lpb-component-primary-color: #00659b;
 }
-.lp-builder .js-lpb-component:hover {
-  --lpb-region-border-style: solid;
-  --lpb-region-border-color: #aaa;
-}
 .lp-builder .js-lpb-component:hover .js-lpb-region {
   outline: none;
 }
 .lp-builder .js-lpb-region {
   border-width: 1px;
-  border-style: var(--lpb-region-border-style, dashed);
-  border-color: var(--lpb-region-border-color, #D5D5D3);
+  border-style: var(--_lpb-region-border-style, dashed);
+  border-color: var(--_lpb-region-border-color, #D5D5D3);
   min-height: 50px;
   padding: 10px;
   transition: none;
@@ -108,6 +103,9 @@
 }
 .lp-builder .js-lpb-region p:last-child {
   margin-bottom: 0;
+}
+.lp-builder .js-lpb-region:hover {
+  --_lpb-region-border-style: solid;
 }
 .lp-builder:not(.is-navigating) .js-lpb-component-list .js-lpb-component.lpb-layout:hover {
   outline: 1px solid #00659b;
