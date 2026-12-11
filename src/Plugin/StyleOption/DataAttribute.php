@@ -8,7 +8,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\style_options\Plugin\StyleOptionPluginBase;
 
 /**
- * Define the class attribute option plugin.
+ * Defines the Data attribute style option plugin.
  *
  * @StyleOption(
  *   id = "data_attribute",
@@ -21,16 +21,21 @@ class DataAttribute extends StyleOptionPluginBase {
    * {@inheritDoc}
    */
   public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
+    $type = $this->getInputType();
+
     $form['data_attribute'] = [
-      '#type' => 'select',
+      '#type' => $type,
       '#title' => $this->getLabel(),
       '#default_value' => $this->getValue('data_attribute') ?? $this->getDefaultValue(),
       '#wrapper_attributes' => [
         'class' => [$this->getConfiguration()['data_attribute'] ?? ''],
       ],
       '#description' => $this->getConfiguration('description'),
-      '#options' => $this->getConfiguration()['options'],
     ];
+
+    if ($type === 'select') {
+      $form['data_attribute']['#options'] = $this->getConfiguration()['options'];
+    }
 
     return $form;
   }
@@ -39,13 +44,42 @@ class DataAttribute extends StyleOptionPluginBase {
    * {@inheritDoc}
    */
   public function build(array $build) {
-    $value = $this->getValue('data_attribute') ?? NULL;
+    $value = $this->getValue('data_attribute');
 
-    if (!empty($value)) {
-      $build['#attributes']['data-' . $this->getConfiguration()['attribute']][] = $value;
+    // An unchecked checkbox (stored as 0) or an empty value prints nothing.
+    if (
+      $value === NULL ||
+      $value === '' ||
+      $value === FALSE ||
+      ($value === 0 && $this->getInputType() === 'checkbox')
+    ) {
+      return $build;
     }
 
+    if ($this->getInputType() === 'checkbox') {
+      $value = 'true';
+    }
+
+    $build['#attributes']['data-' . $this->getConfiguration()['attribute']] = $value;
+
     return $build;
+  }
+
+  /**
+   * Determines the form element type from the configuration.
+   *
+   * Options make a select, a boolean default makes a checkbox, and anything
+   * else is a textfield.
+   *
+   * @return string
+   *   The form element type.
+   */
+  protected function getInputType(): string {
+    if ($this->hasConfiguration('options')) {
+      return 'select';
+    }
+
+    return is_bool($this->getDefaultValue()) ? 'checkbox' : 'textfield';
   }
 
 }
