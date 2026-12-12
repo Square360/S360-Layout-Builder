@@ -300,7 +300,14 @@ final class S360LayoutBuilderHelper {
           ]);
 
           foreach ($region_configs as $region_config_key => $region_config_value) {
-            preg_match('/^layout_region_(.+?)(?:_options)?$/', $region_config_key, $matches);
+            /*
+             * Patterns:
+             *  layout_region_[*]_options
+             *  layout_region_[*]
+             *  layout_[*]_options
+             *  layout_[*]
+             */
+            preg_match('/^layout_(?:region_)?(.+?)(?:_options)?$/', $region_config_key, $matches);
 
             // When there is no layout option match or there is no value for
             // that option, move onto the next value.
