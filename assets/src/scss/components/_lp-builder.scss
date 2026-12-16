@@ -56,8 +56,14 @@
       border-top: 1px dashed var(--gin-border-color, #{colors.$border});
     }
 
-    p:last-child {
-      margin-bottom: 0;
+    p {
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
 
     &:hover {
