@@ -180,6 +180,8 @@ final class S360LayoutBuilderHelper {
     $variables['#cache']['contexts'][] = 'route';
 
     if ($this->isEditContext()) {
+      $variables['#attached']['library'][] = 's360_layout_builder/options-details';
+
       if (!$paragraph_is_published) {
         $variables['attributes']['class'][] = 'paragraph--unpublished';
       }
@@ -220,31 +222,8 @@ final class S360LayoutBuilderHelper {
       if (isset($layout_paragraphs_config['layout'])) {
         $layout_config = (array) $layout_paragraphs_config['layout'];
 
-        $variables['content']['layout_options'] = [
-          '#type' => 'html_tag',
-          '#tag' => 'div',
-          '#attributes' => [
-            'class' => 'layout-options',
-          ],
-          'child' => [
-            [
-              '#type' => 'html_tag',
-              '#tag' => 'div',
-              '#value' => 'Layout Options',
-              '#attributes' => [
-                'class' => 'layout-options__label',
-              ],
-            ],
-          ],
-        ];
-
-        $variables['content']['layout_options']['layout_options_group'] = [
-          '#type' => 'html_tag',
-          '#tag' => 'div',
-          '#attributes' => [
-            'class' => 'layout-options__options-group',
-          ],
-        ];
+        $variables['content']['layout_options'] = $this->buildOptionsDetails('layout-options', 'Layout Options');
+        $variables['content']['layout_options']['layout_options_group'] = $this->buildOptionsGroup('layout-options');
 
         foreach ($layout_config as $layout_config_key => $layout_config_value) {
           /*
@@ -281,22 +260,8 @@ final class S360LayoutBuilderHelper {
           }
 
           // Adds the region options at the top.
-          array_unshift($variables['content']['regions'][$region_key], [
-            '#type' => 'html_tag',
-            '#tag' => 'div',
-            '#attributes' => [
-              'class' => 'region-options',
-            ],
-            'child' => [
-              [
-                '#type' => 'html_tag',
-                '#tag' => 'div',
-                '#value' => 'Region Options',
-                '#attributes' => [
-                  'class' => 'region-options__label',
-                ],
-              ],
-            ],
+          array_unshift($variables['content']['regions'][$region_key], $this->buildOptionsDetails('region-options', 'Region Options') + [
+            'options_group' => $this->buildOptionsGroup('region-options'),
           ]);
 
           foreach ($region_configs as $region_config_key => $region_config_value) {
@@ -315,7 +280,7 @@ final class S360LayoutBuilderHelper {
               continue;
             }
 
-            $variables['content']['regions'][$region_key][0]['field_' . $matches[1]] = $this->buildOptionRow(
+            $variables['content']['regions'][$region_key][0]['options_group']['field_' . $matches[1]] = $this->buildOptionRow(
               'region-options',
               $matches[1],
               $this->getOptionValue($region_config_value),
@@ -354,6 +319,56 @@ final class S360LayoutBuilderHelper {
     }
 
     return is_scalar($value) ? (string) $value : '';
+  }
+
+  /**
+   * Builds a collapsed details element with a summary label.
+   *
+   * @param string $class_prefix
+   *   The BEM block, such as layout-options or region-options.
+   * @param string $label
+   *   The summary text.
+   *
+   * @return array
+   *   A render array.
+   */
+  protected function buildOptionsDetails(string $class_prefix, string $label): array {
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'details',
+      '#attributes' => [
+        'class' => $class_prefix,
+      ],
+      'child' => [
+        [
+          '#type' => 'html_tag',
+          '#tag' => 'summary',
+          '#value' => $label,
+          '#attributes' => [
+            'class' => "{$class_prefix}__label",
+          ],
+        ],
+      ],
+    ];
+  }
+
+  /**
+   * Builds the wrapper that holds the option rows.
+   *
+   * @param string $class_prefix
+   *   The BEM block, such as layout-options or region-options.
+   *
+   * @return array
+   *   A render array.
+   */
+  protected function buildOptionsGroup(string $class_prefix): array {
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'div',
+      '#attributes' => [
+        'class' => "{$class_prefix}__options-group",
+      ],
+    ];
   }
 
   /**
