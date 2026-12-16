@@ -1,3 +1,13 @@
+# Release 11.3.0 (2026-12-16)
+
+### Features
+
+* (): prod build of styles (27dd5c0)
+
+### Bug Fixes
+
+* (): prevent grab styles (c75b1e3)
+
 # Release 11.2.0 (2026-12-16)
 
 ### Features
