@@ -45,12 +45,12 @@ final class S360LayoutBuilderHooks {
 
     foreach ($layout_paragraph_bundles as $layout_paragraph_bundle) {
       $layout_themes["paragraph__{$layout_paragraph_bundle}"] = [
-        'template' => 'paragraph--layout' ,
+        'template' => 'paragraph--layout',
         'base hook' => 'paragraph',
       ];
 
       $layout_themes["paragraph__{$layout_paragraph_bundle}__preview"] = [
-        'template' => 'paragraph--layout--preview' ,
+        'template' => 'paragraph--layout--preview',
         'base hook' => 'paragraph',
       ];
     }
@@ -96,7 +96,7 @@ final class S360LayoutBuilderHooks {
    */
   #[Hook('preprocess_paragraph')]
   public function preprocessParagraph(array &$variables): void {
-    /** @var \Drupal\paragraph\ParagraphInterface $paragraph */
+    /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
     $paragraph = $variables['paragraph'];
 
     if (in_array($paragraph->getType(), $this->s360LayoutBuilderHelper->getLayoutParagraphBundles())) {
@@ -112,8 +112,10 @@ final class S360LayoutBuilderHooks {
     if (in_array('s360_layout_builder', $modules, TRUE)) {
       $config = $this->configFactory->getEditable('layout_paragraphs.settings');
 
-      $config->set('show_paragraph_labels', TRUE)->save();
-      $config->set('show_layout_labels', TRUE)->save();
+      $config
+        ->set('show_paragraph_labels', TRUE)
+        ->set('show_layout_labels', TRUE)
+        ->save();
     }
   }
 
