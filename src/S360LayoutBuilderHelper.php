@@ -16,6 +16,13 @@ use Psr\Log\LoggerInterface;
 final class S360LayoutBuilderHelper {
 
   /**
+   * Per-request memo of the layout paragraph bundles.
+   *
+   * @var string[]|null
+   */
+  protected ?array $layoutParagraphBundles = NULL;
+
+  /**
    * Construct an S360LayoutBuilderHelper service.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
@@ -34,7 +41,7 @@ final class S360LayoutBuilderHelper {
     protected readonly EntityTypeBundleInfoInterface $entityTypeBundleInfo,
     protected readonly CacheBackendInterface $cache,
     protected readonly RouteMatchInterface $routeMatch,
-    protected LoggerInterface $logger,
+    protected readonly LoggerInterface $logger,
   ) {}
 
   /**
@@ -66,10 +73,14 @@ final class S360LayoutBuilderHelper {
    *   An array of paragraph bundles.
    */
   public function getLayoutParagraphBundles(): array {
+    if ($this->layoutParagraphBundles !== NULL) {
+      return $this->layoutParagraphBundles;
+    }
+
     $cache_key = 's360_layout_builder:layout_paragraphs';
 
     if ($cache = $this->cache->get($cache_key)) {
-      return $cache->data;
+      return $this->layoutParagraphBundles = $cache->data;
     }
 
     $paragraph_bundles = $this->entityTypeBundleInfo->getBundleInfo('paragraph');
@@ -106,10 +117,10 @@ final class S360LayoutBuilderHelper {
       $cache_key,
       $layout_paragraph_bundles,
       CacheBackendInterface::CACHE_PERMANENT,
-      ['paragraph_list']
+      ['config:paragraphs_type_list']
     );
 
-    return $layout_paragraph_bundles;
+    return $this->layoutParagraphBundles = $layout_paragraph_bundles;
   }
 
   /**
@@ -125,7 +136,7 @@ final class S360LayoutBuilderHelper {
     $paragraph = $variables['paragraph'];
     $paragraph_is_published = $paragraph->isPublished();
 
-    $layout_paragraphs_layout = $paragraph->getBehaviorSetting('layout_paragraphs', 'layout');
+    $layout_paragraphs_layout = (string) $paragraph->getBehaviorSetting('layout_paragraphs', 'layout', '');
 
     if (!$paragraph_is_published) {
       $variables['content']['regions']['#attributes']['data-unpublished'] = 'layout';
@@ -164,7 +175,11 @@ final class S360LayoutBuilderHelper {
       }
     }
 
-    if (S360LayoutBuilderHelper::isEditContext()) {
+    // Edit-only output must not be served from a render cache entry built on
+    // a different route.
+    $variables['#cache']['contexts'][] = 'route';
+
+    if ($this->isEditContext()) {
       if (!$paragraph_is_published) {
         $variables['attributes']['class'][] = 'paragraph--unpublished';
       }
@@ -183,7 +198,7 @@ final class S360LayoutBuilderHelper {
             [
               '#type' => 'html_tag',
               '#tag' => 'div',
-              '#value' => ucwords(str_replace('_', ' ', str_replace('layout_custom_', '', $layout_paragraphs_layout))),
+              '#value' => $this->humanize(str_replace('layout_custom_', '', $layout_paragraphs_layout)),
               '#attributes' => [
                 'class' => 'field__label',
               ],
@@ -235,46 +250,25 @@ final class S360LayoutBuilderHelper {
           /*
            * Patterns:
            *  layout_[*]_options
+           *  layout_[*]
            *  layout_[one|two|three|four]_column_[*]_options
+           *  layout_[one|two|three|four]
            *  layout_flex_[*]_options
+           *  layout_flex_[*]
            */
-          preg_match('/(?:layout_(?:(?:one|two|three|four)_column_|flex_)?)(.*?)_options/', $layout_config_key, $matches);
+          preg_match('/^layout_(?:(?:one|two|three|four)_column_|flex_)?(.+?)(?:_options)?$/', $layout_config_key, $matches);
 
           // When there is no layout option match or there is no value for that
           // option, move onto the next value.
-          if (!$matches || !$layout_config_value[key($layout_config_value)]) {
+          if (!$matches || !$this->getOptionValue($layout_config_value)) {
             continue;
           }
 
-          $variables['content']['layout_options']['layout_options_group']['field_' . $matches[1]] = [
-            '#type' => 'html_tag',
-            '#tag' => 'div',
-            '#attributes' => [
-              'class' => 'layout-options__option',
-            ],
-            'child' => [
-              [
-                '#type' => 'html_tag',
-                '#tag' => 'div',
-                '#value' => ucwords(str_replace('_', ' ', $matches[1])),
-                '#attributes' => [
-                  'class' => 'layout-options__option-label',
-                ],
-              ],
-              [
-                '#type' => 'html_tag',
-                '#tag' => 'div',
-                '#value' => is_int($layout_config_value[key($layout_config_value)])
-                  ? ($layout_config_value[key($layout_config_value)]
-                    ? 'true'
-                    : 'false')
-                  : $layout_config_value[key($layout_config_value)],
-                '#attributes' => [
-                  'class' => 'layout-options__option-value',
-                ],
-              ],
-            ],
-          ];
+          $variables['content']['layout_options']['layout_options_group']['field_' . $matches[1]] = $this->buildOptionRow(
+            'layout-options',
+            $matches[1],
+            $this->getOptionValue($layout_config_value),
+          );
         }
       }
 
@@ -282,6 +276,10 @@ final class S360LayoutBuilderHelper {
         $regions = (array) $layout_paragraphs_config['regions'];
 
         foreach ($regions as $region_key => $region_configs) {
+          if (!isset($variables['content']['regions'][$region_key]) || !is_array($region_configs)) {
+            continue;
+          }
+
           // Adds the region options at the top.
           array_unshift($variables['content']['regions'][$region_key], [
             '#type' => 'html_tag',
@@ -302,43 +300,26 @@ final class S360LayoutBuilderHelper {
           ]);
 
           foreach ($region_configs as $region_config_key => $region_config_value) {
-            preg_match('/(?:layout_region_)(.*?)(?=_options)/', $region_config_key, $matches);
+            /*
+             * Patterns:
+             *  layout_region_[*]_options
+             *  layout_region_[*]
+             *  layout_[*]_options
+             *  layout_[*]
+             */
+            preg_match('/^layout_(?:region_)?(.+?)(?:_options)?$/', $region_config_key, $matches);
 
             // When there is no layout option match or there is no value for
             // that option, move onto the next value.
-            if (!$matches || !$region_config_value[key($region_config_value)]) {
+            if (!$matches || !$this->getOptionValue($region_config_value)) {
               continue;
             }
 
-            $variables['content']['regions'][$region_key][0]['field_' . $matches[1]] = [
-              '#type' => 'html_tag',
-              '#tag' => 'div',
-              '#attributes' => [
-                'class' => 'region-options__option',
-              ],
-              'child' => [
-                [
-                  '#type' => 'html_tag',
-                  '#tag' => 'div',
-                  '#value' => ucwords(str_replace('_', ' ', $matches[1])),
-                  '#attributes' => [
-                    'class' => 'region-options__option-label',
-                  ],
-                ],
-                [
-                  '#type' => 'html_tag',
-                  '#tag' => 'div',
-                  '#value' => is_int($region_config_value[key($region_config_value)])
-                    ? ($region_config_value[key($region_config_value)]
-                      ? 'true'
-                      : 'false')
-                    : $region_config_value[key($region_config_value)],
-                  '#attributes' => [
-                    'class' => 'region-options__option-value',
-                  ],
-                ],
-              ],
-            ];
+            $variables['content']['regions'][$region_key][0]['field_' . $matches[1]] = $this->buildOptionRow(
+              'region-options',
+              $matches[1],
+              $this->getOptionValue($region_config_value),
+            );
           }
         }
       }
@@ -346,13 +327,81 @@ final class S360LayoutBuilderHelper {
   }
 
   /**
-   * Gets the logger service.
+   * Gets the first value of a style option config entry.
    *
-   * @return \Psr\Log\LoggerInterface
-   *   The logger service.
+   * @param mixed $config_value
+   *   The stored option, normally an array keyed by the option name.
+   *
+   * @return mixed
+   *   The option value, or NULL when it is missing or not an array.
    */
-  public function getLogger(): LoggerInterface {
-    return $this->logger;
+  protected function getOptionValue(mixed $config_value): mixed {
+    return is_array($config_value) && $config_value ? reset($config_value) : NULL;
+  }
+
+  /**
+   * Formats an option value for display.
+   *
+   * @param mixed $value
+   *   The option value.
+   *
+   * @return string
+   *   The display string.
+   */
+  protected function formatOptionValue(mixed $value): string {
+    if (is_int($value)) {
+      return $value ? 'true' : 'false';
+    }
+
+    return is_scalar($value) ? (string) $value : '';
+  }
+
+  /**
+   * Builds a label/value row for the edit-context options display.
+   *
+   * @param string $class_prefix
+   *   The BEM block, such as layout-options or region-options.
+   * @param string $key
+   *   The option key, with underscores.
+   * @param mixed $value
+   *   The raw option value.
+   *
+   * @return array
+   *   A render array.
+   */
+  protected function buildOptionRow(string $class_prefix, string $key, mixed $value): array {
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'div',
+      '#attributes' => [
+        'class' => "{$class_prefix}__option",
+      ],
+      'child' => [
+        [
+          '#type' => 'html_tag',
+          '#tag' => 'div',
+          '#value' => $this->humanize($key),
+          '#attributes' => [
+            'class' => "{$class_prefix}__option-label",
+          ],
+        ],
+        [
+          '#type' => 'html_tag',
+          '#tag' => 'div',
+          '#value' => $this->formatOptionValue($value),
+          '#attributes' => [
+            'class' => "{$class_prefix}__option-value",
+          ],
+        ],
+      ],
+    ];
+  }
+
+  /**
+   * Converts a machine name into a title-cased label.
+   */
+  protected function humanize(string $machine_name): string {
+    return ucwords(str_replace('_', ' ', $machine_name));
   }
 
 }

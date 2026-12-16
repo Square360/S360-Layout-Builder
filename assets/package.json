@@ -15,7 +15,7 @@
     "last 2 version"
   ],
   "scripts": {
-    "start": "yarn build --watch",
+    "develop": "yarn build --watch",
     "build": "sass ./src/scss/s360-layout-builder.admin.scss ./dist/css/s360-layout-builder.admin.min.css --trace --no-source-map",
     "build:prod": "yarn build; yarn uglifycss",
     "uglifycss": "uglifycss ./dist/css/s360-layout-builder.admin.min.css --output ./dist/css/s360-layout-builder.admin.min.css"

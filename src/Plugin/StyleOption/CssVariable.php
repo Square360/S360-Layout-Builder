@@ -8,7 +8,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\style_options\Plugin\StyleOptionPluginBase;
 
 /**
- * Define the class attribute option plugin.
+ * Defines the CSS variable style option plugin.
  *
  * @StyleOption(
  *   id = "css_variable",

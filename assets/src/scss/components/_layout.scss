@@ -1,3 +1,5 @@
+@use "../core/colors";
+
 // Update styling to show the layout regions in a grid.
 .layout {
   --grid-gap: 10px;
@@ -14,54 +16,56 @@
     gap: var(--grid-gap);
   }
 
+  // .layout__regions
+
   @media (width > 768px) {
     &--two-column {
       &.layout--50-50 {
         > .layout__regions,
         > .layout__content > .layout__regions {
-          grid-template-columns: calc(50% - #{ var(--grid-gap) } / 2) calc(50% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(50% - #{var(--grid-gap)} / 2) calc(50% - #{var(--grid-gap)} / 2);
         }
       }
 
       &.layout--25-75 {
       > .layout__regions,
       > .layout__content > .layout__regions {
-          grid-template-columns: calc(25% - #{ var(--grid-gap) } / 2) calc(75% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(25% - #{var(--grid-gap)} / 2) calc(75% - #{var(--grid-gap)} / 2);
         }
       }
 
       &.layout--75-25 {
       > .layout__regions,
       > .layout__content > .layout__regions {
-          grid-template-columns: calc(75% - #{ var(--grid-gap) } / 2) calc(25% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(75% - #{var(--grid-gap)} / 2) calc(25% - #{var(--grid-gap)} / 2);
         }
       }
 
       &.layout--40-60 {
       > .layout__regions,
       > .layout__content > .layout__regions {
-          grid-template-columns: calc(40% - #{ var(--grid-gap) } / 2) calc(60% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(40% - #{var(--grid-gap)} / 2) calc(60% - #{var(--grid-gap)} / 2);
         }
       }
 
       &.layout--60-40 {
       > .layout__regions,
       > .layout__content > .layout__regions {
-          grid-template-columns: calc(60% - #{ var(--grid-gap) } / 2) calc(40% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(60% - #{var(--grid-gap)} / 2) calc(40% - #{var(--grid-gap)} / 2);
         }
       }
 
       &.layout--30-70 {
         > .layout__regions,
         > .layout__content > .layout__regions {
-          grid-template-columns: calc(30% - #{ var(--grid-gap) } / 2) calc(70% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(30% - #{var(--grid-gap)} / 2) calc(70% - #{var(--grid-gap)} / 2);
         }
       }
 
       &.layout--70-30 {
       > .layout__regions,
       > .layout__content > .layout__regions {
-          grid-template-columns: calc(70% - #{ var(--grid-gap) } / 2) calc(30% - #{ var(--grid-gap) } / 2);
+          grid-template-columns: calc(70% - #{var(--grid-gap)} / 2) calc(30% - #{var(--grid-gap)} / 2);
         }
       }
     }
@@ -70,7 +74,7 @@
       &.layout--33-33-33 {
         > .layout__regions,
         > .layout__content > .layout__regions {
-          grid-template-columns: repeat(3, calc(33.33% - #{ var(--grid-gap) } / 2));
+          grid-template-columns: repeat(3, calc(33.33% - #{var(--grid-gap)} / 2));
         }
       }
 
@@ -78,9 +82,9 @@
       > .layout__regions,
       > .layout__content > .layout__regions {
           grid-template-columns:
-            calc(25% - #{ var(--grid-gap) } / 2)
-            calc(50% - #{ var(--grid-gap) } / 2)
-            calc(25% - #{ var(--grid-gap) } / 2)
+            calc(25% - #{var(--grid-gap)} / 2)
+            calc(50% - #{var(--grid-gap)} / 2)
+            calc(25% - #{var(--grid-gap)} / 2)
         }
       }
 
@@ -88,9 +92,9 @@
       > .layout__regions,
       > .layout__content > .layout__regions {
           grid-template-columns:
-            calc(50% - #{ var(--grid-gap) } / 2)
-            calc(25% - #{ var(--grid-gap) } / 2)
-            calc(25% - #{ var(--grid-gap) } / 2)
+            calc(50% - #{var(--grid-gap)} / 2)
+            calc(25% - #{var(--grid-gap)} / 2)
+            calc(25% - #{var(--grid-gap)} / 2)
         }
       }
 
@@ -98,9 +102,9 @@
       > .layout__regions,
       > .layout__content > .layout__regions {
           grid-template-columns:
-            calc(25% - #{ var(--grid-gap) } / 2)
-            calc(25% - #{ var(--grid-gap) } / 2)
-            calc(50% - #{ var(--grid-gap) } / 2)
+            calc(25% - #{var(--grid-gap)} / 2)
+            calc(25% - #{var(--grid-gap)} / 2)
+            calc(50% - #{var(--grid-gap)} / 2)
         }
       }
     }
@@ -108,7 +112,7 @@
     &--four-column {
       > .layout__regions,
       > .layout__content > .layout__regions {
-        grid-template-columns: repeat(4, calc(25% - #{ var(--grid-gap) } / 2));
+        grid-template-columns: repeat(4, calc(25% - #{var(--grid-gap)} / 2));
       }
     }
   }
