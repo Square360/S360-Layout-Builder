@@ -10,3 +10,10 @@ conditional-header-fields:
   dependencies:
     - core/drupal
     - core/once
+
+options-details:
+  js:
+    assets/js/options-details.js: {}
+  dependencies:
+    - core/drupal
+    - layout_paragraphs/builder
