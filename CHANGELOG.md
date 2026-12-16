@@ -1,3 +1,14 @@
+# Release 11.2.0 (2026-12-16)
+
+### Features
+
+* (): prod build of styles (b4e16c4)
+* (): convert layout/region options to details/summary (730ebee)
+
+### Bug Fixes
+
+* (): paragraph margin (3157e14)
+
 # Release 11.1.0 (2026-12-16)
 
 ### Features
